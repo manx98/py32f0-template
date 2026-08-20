@@ -4,7 +4,7 @@
  * PA0   ------> LED+
  * GND   ------> LED-
  */
-#include "py32f0xx_bsp_printf.h"
+#include "py32f002b_bsp_printf.h"
 
 
 static void APP_GPIO_Config(void);

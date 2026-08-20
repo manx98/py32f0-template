@@ -1,0 +1,39 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug: PyOCD (PY32F002Bx5)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/Build/app.elf",
+            "servertype": "pyocd",
+            "device": "py32f002bx5",
+            "interface": "swd",
+            "runToEntryPoint": "main",
+            "svdFile": "${workspaceFolder}/Misc/SVD/py32f002xx.svd",
+            "serverArgs": [
+                "--config",
+                "${workspaceFolder}/Misc/pyocd.yaml"
+            ],
+            "toolchainPrefix": "arm-none-eabi",
+            "preLaunchTask": "CMake: Build",
+            "showDevDebugOutput": "vscode"
+        },
+        {
+            "name": "Debug: J-Link (PY32F002Bx5)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/Build/app.elf",
+            "servertype": "jlink",
+            "device": "PY32F002BX5",
+            "interface": "swd",
+            "runToEntryPoint": "main",
+            "svdFile": "${workspaceFolder}/Misc/SVD/py32f002xx.svd",
+            "toolchainPrefix": "arm-none-eabi",
+            "preLaunchTask": "CMake: Build",
+            "showDevDebugOutput": "vscode"
+        }
+    ]
+}

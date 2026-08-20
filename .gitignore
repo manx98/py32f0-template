@@ -1,3 +1,7 @@
-.vscode/
+# Keep shared VSCode build/debug configuration under version control.
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
 /Build*
 /Temp*

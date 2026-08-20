@@ -93,6 +93,8 @@ Frequency up to 72 MHz, 128 Kbytes of Flash memory, 16 Kbytes of SRAM, with more
 
 # Building
 
+The project now uses CMake. The original Makefile is kept for reference.
+
 ## 1. Install GNU Arm Embedded Toolchain
 
 Download the toolchain from [Arm GNU Toolchain Downloads](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) according to your pc architecture, extract the files
@@ -150,70 +152,56 @@ This will install PyOCD into:
 ```
 In Ubuntu, .profile will take care of the PATH, run `source ~/.profile` to make pyocd command available
 
-## 4. Edit Makefile
+## 4. Configure CMake
 
-Change the settings in Makefile
+The build options are exposed as CMake cache variables and follow the same meanings as the previous Makefile parameters:
 
-* **MCU_TYPE** The MCU type you are using
-* **USE_LL_LIB** Puya provides two sets of library, HAL and LL, set `USE_LL_LIB ?= y` to use LL instead of HAL.
-  * No LL Library for PY32F07x
-* **ENABLE_PRINTF_FLOAT** set it to `y` to `-u _printf_float` to link options. This will increase the binary size.
-* **USE_FREERTOS** Set `USE_FREERTOS ?= y` will include FreeRTOS in compilation
-* **USE_DSP** Include CMSIS DSP or not
-* **FLASH_PROGRM**
-  * If you use J-Link, `FLASH_PROGRM` can be jlink or pyocd
-  * If you use DAPLink, set `FLASH_PROGRM ?= pyocd`
-  * ST-LINK is not supported yet.
-* **ARM_TOOLCHAIN** Make sure it points to the correct path of arm-none-eabi-gcc
+* **MCU_TYPE** Target MCU. Supported values: `PY32F002Ax5`, `PY32F002Bx5`, `PY32F003x4`, `PY32F003x6`, `PY32F003x8`, `PY32F030x6`, `PY32F030x8`, `PY32F072xB`.
+* **USE_LL_LIB** Use Puya LL instead of HAL. Accepts `y/n` or normal CMake boolean values. LL is not available for PY32F07x.
+* **ENABLE_PRINTF_FLOAT** Enable `printf` floating-point formatting via `-u _printf_float`.
+* **USE_FREERTOS** Include FreeRTOS.
+* **USE_DSP** Include CMSIS DSP.
+* **USE_EPAPER** Include the Waveshare e-paper library.
+* **FLASH_PROGRM** Programmer backend: `jlink` or `pyocd`.
+* **ARM_TOOLCHAIN** Directory containing `arm-none-eabi-gcc` and related tools.
+* **JLINKEXE** Path to `JLinkExe`.
+* **PYOCD_EXE** Path or command name for PyOCD.
+* **PROJECT_NAME_FW** Firmware output name, defaults to `app`.
 
-```makefile
-##### Project #####
+Example:
 
-PROJECT			?= app
-# The path for generated files
-BUILD_DIR		= Build
-
-# MCU types: 
-#   PY32F002Ax5
-#   PY32F002Bx5
-#   PY32F003x6, PY32F003x8, 
-#   PY32F030x6, PY32F030x8, 
-#   PY32F072xB
-MCU_TYPE		= PY32F072xB
-
-##### Options #####
-
-# Use LL library instead of HAL, y:yes, n:no
-USE_LL_LIB        ?= n
-# Enable printf float %f support, y:yes, n:no
-ENABLE_PRINTF_FLOAT ?= n
-# Build with FreeRTOS, y:yes, n:no
-USE_FREERTOS      ?= n
-# Build with CMSIS DSP functions, y:yes, n:no
-USE_DSP           ?= n
-# Programmer, jlink or pyocd
-FLASH_PROGRM      ?= pyocd
-
-##### Toolchains #######
-ARM_TOOLCHAIN     ?= /usr/bin
-
-# path to JLinkExe
-JLINKEXE		?= /opt/SEGGER/JLink/JLinkExe
-# path to PyOCD
-PYOCD_EXE		?= pyocd
+```bash
+cmake -S . -B Build \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-gcc.cmake \
+  -DARM_TOOLCHAIN=/opt/gcc-arm/arm-gnu-toolchain-12.2.rel1-x86_64-arm-none-eabi/bin \
+  -DMCU_TYPE=PY32F002Bx5 \
+  -DUSE_LL_LIB=n \
+  -DENABLE_PRINTF_FLOAT=n \
+  -DUSE_FREERTOS=n \
+  -DUSE_DSP=n \
+  -DUSE_EPAPER=n \
+  -DFLASH_PROGRM=pyocd
 ```
 
 ## 5. Compiling And Flashing
 
 ```bash
-# clean source code
-make clean
-# build
-make
-# or make with verbose output
-V=1 make
+# configure
+cmake -S . -B Build \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-gcc.cmake \
+  -DARM_TOOLCHAIN=/path/to/arm-none-eabi/bin
+
+# build app.elf/app.bin/app.hex/app.lst/app.map
+cmake --build Build
+
+# verbose build
+cmake --build Build --verbose
+
 # flash
-make flash
+cmake --build Build --target flash
+
+# clean
+cmake --build Build --target clean
 ```
 
 # Debugging In VSCode
